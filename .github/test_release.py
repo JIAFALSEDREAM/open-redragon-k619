@@ -25,6 +25,23 @@ class ReleaseChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             version(self.root, None)
 
+    def test_latest_downloads(self):
+        previous_assets = None
+        for base in ("1.2.3", "2.0.0"):
+            target = self.root / base
+            target.mkdir()
+            for name in filenames(base):
+                (target / name).write_bytes(name.encode())
+            manifest(target, base, stable_names=True)
+            assets = {p.name for p in target.iterdir()}
+            self.assertEqual(len(assets), 11)
+            if previous_assets is not None:
+                self.assertEqual(assets, previous_assets)
+            previous_assets = assets
+            for line in (target / "SHA256SUMS").read_text().splitlines():
+                digest, name = line.split("  ")
+                self.assertEqual(digest, hashlib.sha256((target / name).read_bytes()).hexdigest())
+
     def test_exact_package_set(self):
         target = self.root / "packages"
         target.mkdir()

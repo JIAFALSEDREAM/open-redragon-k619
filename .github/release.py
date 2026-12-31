@@ -30,7 +30,7 @@ def filenames(base):
         yield f"open-redragon-k619-{base}-1.{arch}.rpm"
 
 
-def manifest(directory, base):
+def manifest(directory, base, *, stable_names=False):
     expected = set(filenames(base))
     actual = {p.name for p in directory.iterdir()} - {"SHA256SUMS"}
     if actual != expected:
@@ -42,6 +42,12 @@ def manifest(directory, base):
             raise ValueError(f"Invalid or empty package {name}")
         with path.open("rb") as package:
             digest = hashlib.file_digest(package, "sha256").hexdigest()
+        if stable_names:
+            # GitHub latest/download requires the exact asset name across releases.
+            name = (name.replace(f"-{base}-1.", "-")
+                        .replace(f"-{base}-", "-")
+                        .replace(f"_{base}_", "_"))
+            path.rename(directory / name)
         lines.append(f"{digest}  {name}\n")
     output = directory / "SHA256SUMS"
     if output.is_symlink():
@@ -52,9 +58,10 @@ def manifest(directory, base):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag")
+    parser.add_argument("--stable-names", action="store_true")
     parser.add_argument("--packages", type=Path)
     args = parser.parse_args()
     base = version(Path.cwd(), args.tag)
     if args.packages:
-        manifest(args.packages, base)
+        manifest(args.packages, base, stable_names=args.stable_names)
     print(f"Checked release version {base}")
