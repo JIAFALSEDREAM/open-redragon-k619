@@ -115,13 +115,13 @@ jobs:
           name: checksums
           path: packages/SHA256SUMS
           if-no-files-found: error
-      - name: Create draft for manual review
+      - name: Publish GitHub Release
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          flags=(--verify-tag --draft --generate-notes)
+          flags=(--verify-tag --generate-notes)
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$TAG" "${flags[@]}" --notes "Unsigned builds. The macOS app is not notarized. Hardware writes and recovery remain unverified. Back up your keyboard before applying changes." packages/*
