@@ -1,0 +1,15 @@
+[package]
+name = "k619-cli"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+k619-core.workspace = true
+k619-hid.workspace = true
+clap = {version="4",features=["derive"]}
+
+[[bin]]
+name = "k619ctl"
+path = "src/main.rs"
