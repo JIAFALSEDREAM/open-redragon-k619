@@ -98,7 +98,7 @@ fn portable(tmp: &Path, bundle: &Path) -> Result<()> {
     }
     Ok(())
 }
-fn native(tmp: &Path, bundle: &Path) -> Result<()> {
+fn native(tmp: &Path, bundle: &Path, target: &str) -> Result<()> {
     let version = String::from_utf8(output(Command::new("nsh").arg("--version"))?)?;
     ensure!(
         version
@@ -106,13 +106,21 @@ fn native(tmp: &Path, bundle: &Path) -> Result<()> {
             .any(|v| matches!(v, "0.12.0" | "v0.12.0")),
         "Install NSH v0.12.0"
     );
-    run(build("build").args(["--bin", "k619ctl"]))?;
-    let out = tmp.join("native");
-    run(Command::new("nsh")
-        .current_dir("app")
+    let mut cli_build = build("build");
+    cli_build.args(["--bin", "k619ctl"]);
+    let mut cli_dir = PathBuf::from("target");
+    let mut nsh = Command::new("nsh");
+    nsh.current_dir("app")
         .env("CARGO_TARGET_DIR", env::current_dir()?.join("target"))
-        .args(["package", "--target", OS, "--out"])
-        .arg(&out))?;
+        .args(["package", "--target", OS]);
+    if OS == "macos" && target == "x86_64-apple-darwin" {
+        cli_build.args(["--target", target]);
+        cli_dir.push(target);
+        nsh.args(["--arch", "x86_64"]);
+    }
+    run(&mut cli_build)?;
+    let out = tmp.join("native");
+    run(nsh.arg("--out").arg(&out))?;
     let suffix = match OS {
         "windows" => ".zip",
         "macos" => ".app",
@@ -135,7 +143,7 @@ fn native(tmp: &Path, bundle: &Path) -> Result<()> {
         bundle.join(&packages[0]),
     )?;
     let cli = format!("k619ctl{}", env::consts::EXE_SUFFIX);
-    copy(Path::new("target/release").join(&cli), bundle.join(cli))?;
+    copy(cli_dir.join("release").join(&cli), bundle.join(cli))?;
     copy("udev/70-k619.rules", bundle.join("udev/70-k619.rules"))?;
     copy(
         "app/.nsh/rust-describe/Cargo.lock",
@@ -154,7 +162,7 @@ fn archive(tmp: &Path, host: &str, windows: bool) -> Result<PathBuf> {
     if windows {
         portable(tmp, &bundle)?;
     } else {
-        native(tmp, &bundle)?;
+        native(tmp, &bundle, host)?;
     }
     notices(
         &bundle.join("licenses"),
@@ -188,8 +196,10 @@ fn archive(tmp: &Path, host: &str, windows: bool) -> Result<PathBuf> {
 fn main() -> Result<()> {
     env::set_current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())?;
     let args: Vec<_> = env::args().skip(1).collect();
-    let usage = "cargo xtask <package|linux|deb|windows|icon>";
+    let usage = "cargo xtask <package|macos-intel|linux|deb|windows|icon>";
     let task = match args.as_slice() {
+        #[cfg(target_os = "macos")]
+        [cmd] if cmd == "macos-intel" => cmd,
         [cmd] if cmd == "icon" => return icon(),
         [cmd] if matches!(cmd.as_str(), "package" | "linux" | "deb" | "windows") => cmd,
         [cmd] if matches!(cmd.as_str(), "--help" | "-h") => {
@@ -211,6 +221,8 @@ fn main() -> Result<()> {
         "linux" | "deb" => return linux(tmp.path(), host, task == "linux"),
         #[cfg(not(target_os = "linux"))]
         "linux" | "deb" => bail!("Linux packaging requires Linux"),
+        #[cfg(target_os = "macos")]
+        "macos-intel" => archive(tmp.path(), "x86_64-apple-darwin", false)?,
         "windows" => archive(tmp.path(), WINDOWS, true)?,
         _ => archive(tmp.path(), host, false)?,
     };
