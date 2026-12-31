@@ -1,0 +1,21 @@
+# Only publish these root files and directories.
+/*
+!/.gitignore
+!/.github/
+!/Cargo.toml
+!/Cargo.lock
+!/LICENSE
+!/README.md
+!/README.zh-CN.md
+!/app/
+!/crates/
+!/xtask/
+!/.cargo/
+/.cargo/*
+!/.cargo/config.toml
+!/udev/
+
+# Local files inside allowed directories.
+**/.nsh/
+*.mck
+*.bin
