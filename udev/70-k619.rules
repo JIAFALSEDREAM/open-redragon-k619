@@ -1,0 +1,2 @@
+# Grant the active local user access only to the composite interface (MI_01).
+SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="258a", ATTRS{idProduct}=="0049", IMPORT{builtin}="usb_id", ENV{ID_USB_INTERFACE_NUM}=="01", TAG+="uaccess"
