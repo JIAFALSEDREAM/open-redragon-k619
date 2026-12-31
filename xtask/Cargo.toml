@@ -1,0 +1,12 @@
+[package]
+name = "xtask"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.23"
+serde_json.workspace = true
+tempfile = { version = "3", default-features = false }

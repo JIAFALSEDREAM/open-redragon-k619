@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Open Redragon K619
+Exec=open-redragon-k619
+Icon=open-redragon-k619
+StartupWMClass=org.openredragon.k619
+Categories=Settings;HardwareSettings;
+Terminal=false

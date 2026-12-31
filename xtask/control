@@ -1,0 +1,9 @@
+Package: open-redragon-k619
+Version: {VERSION}
+Architecture: {arch}
+Section: utils
+Priority: optional
+Maintainer: Open Redragon K619 contributors
+Depends: libgtk-4-1 (>= 4.14), libudev1, libc6 (>= 2.39), libgcc-s1
+Recommends: xdg-desktop-portal
+Description: Unofficial Redragon K619-RGB configuration utility and CLI
