@@ -1,0 +1,10 @@
+{
+  "name": "Open Redragon K619",
+  "id": "org.openredragon.k619",
+  "version": "0.1.0",
+  "icon": "icon.svg",
+  "window": { "defaultSize": { "width": 1320, "height": 800 }, "minSize": { "width": 1080, "height": 640 } },
+  "rust": ".",
+  "root": "App",
+  "appearance": "system"
+}
