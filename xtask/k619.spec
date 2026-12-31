@@ -25,5 +25,6 @@ cp -a "$K619_STAGE/usr" "%{buildroot}/"
 /usr/share/icons/hicolor/scalable/apps/%{name}.svg
 %dir /usr/share/doc/%{name}
 %doc /usr/share/doc/%{name}/README*.md
+%doc /usr/share/doc/%{name}/app
 %license /usr/share/doc/%{name}/LICENSE
 %license /usr/share/doc/%{name}/licenses

@@ -42,6 +42,17 @@ class ReleaseChecks(unittest.TestCase):
                 digest, name = line.split("  ")
                 self.assertEqual(digest, hashlib.sha256((target / name).read_bytes()).hexdigest())
 
+    def test_readme_download_links(self):
+        target = self.root / "packages"
+        target.mkdir()
+        for name in filenames("1.2.3"):
+            (target / name).write_bytes(name.encode())
+        manifest(target, "1.2.3", stable_names=True)
+        for readme in ("README.md", "README.en.md"):
+            text = (Path(__file__).resolve().parents[1] / readme).read_text()
+            for asset in target.iterdir():
+                self.assertIn(f"/releases/latest/download/{asset.name})", text)
+
     def test_exact_package_set(self):
         target = self.root / "packages"
         target.mkdir()

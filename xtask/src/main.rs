@@ -38,7 +38,7 @@ fn copy(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> Result<()> {
     Ok(())
 }
 fn readmes(dir: &Path) -> Result<()> {
-    for file in ["README.md", "README.zh-CN.md", "LICENSE"] {
+    for file in ["README.md", "README.en.md", "LICENSE", "app/icon.svg"] {
         copy(file, dir.join(file))?;
     }
     Ok(())
