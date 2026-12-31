@@ -1,0 +1,12 @@
+[package]
+name = "k619-hid"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+k619-core.workspace = true
+hidapi = "2.6"
+thiserror = "2"
+directories = "6"
